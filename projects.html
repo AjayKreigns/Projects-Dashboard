@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project Registry — ifluids Engineering</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('prdb_theme') || 'light');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    /* â”€â”€ Projects-page specific â”€â”€ */
+    .status-strip {
+      display:flex; gap:12px; margin-bottom:22px; flex-wrap:wrap;
+    }
+    .status-chip {
+      display:flex; align-items:center; gap:8px; padding:9px 16px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:10px; cursor:pointer; transition:all var(--trans);
+      box-shadow:var(--shadow-sm); user-select:none;
+    }
+    .status-chip:hover   { border-color:var(--border-2); box-shadow:var(--shadow); }
+    .status-chip.active-filter { border-color:var(--brand); background:var(--brand-50); }
+    .status-chip-num  {
+      font-weight:700; font-size:20px; line-height:1; letter-spacing:-.5px; color:var(--text-1);
+      transition:color var(--trans);
+    }
+    .status-chip-label{
+      font-size:11px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.5px;
+      transition:color var(--trans);
+    }
+    .status-chip-dot  { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+    /* â”€â”€ Manual MH form â”€â”€ */
+    .mh-calc-row {
+      background:var(--brand-50); border:1px solid var(--brand-100);
+      border-radius:var(--radius-sm); padding:11px 14px;
+      display:flex; align-items:center; justify-content:space-between;
+      margin-top:14px;
+      transition:background-color var(--trans), border-color var(--trans);
+    }
+    .mh-calc-label  { font-size:12px; color:var(--text-2); font-weight:500; transition:color var(--trans); }
+    .mh-calc-amount { font-weight:700; font-size:18px; color:var(--brand); letter-spacing:-.4px; transition:color var(--trans); }
+  </style>
+</head>
+<body>
+<canvas class="particle-canvas" id="particleCanvas"></canvas>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• SIDEBAR â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="logo-name">ifluids.com</div>
+      <div class="logo-tagline">Project Intelligence</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" data-page="dashboard" href="index.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a class="nav-item active" data-page="projects" href="projects.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+      </svg>
+      <span class="nav-label">Projects</span>
+    </a>
+    <a class="nav-item" data-page="employees" href="employees.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+      <span class="nav-label">Employees</span>
+    </a>
+    <div class="nav-section-label" style="margin-top:8px">Tools</div>
+    <a class="nav-item" href="#" onclick="showToast('Reports module - coming soon','info');return false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      <span class="nav-label">Reports</span>
+    </a>
+    <a class="nav-item" href="#" onclick="showToast('Settings - coming soon','info');return false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+      <span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="toggle-btn" id="sidebarToggle">
+      <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      <span class="nav-label toggle-label">Collapse Menu</span>
+    </button>
+    <div class="sidebar-user">
+      <div class="user-avatar">PM</div>
+      <div class="user-info">
+        <div class="user-name">Project Manager</div>
+        <div class="user-role">ifluids.com</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <header class="topbar">
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-left">
+      <div class="page-title">Project Registry</div>
+      <div class="page-subtitle" id="topbarDate"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search PR#, project name, client...">
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <span class="theme-toggle-knob"></span>
+      </button>
+      <input type="file" id="importProjectsInput" accept=".xlsx,.csv,.xls" style="display:none">
+      <button class="btn btn-ghost" onclick="downloadProjectTemplate()" title="Download Excel Template" style="padding:0 8px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:18px;height:18px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="btn btn-outline" id="btnImportProjects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import
+      </button>
+      <button class="btn btn-outline" onclick="TS.open()" title="Bulk upload or manually enter timesheet man-hours">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:16px;height:16px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Timesheets
+      </button>
+      <button class="btn btn-primary" id="btnNewProject">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Project
+      </button>
+    </div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- Status summary chips -->
+    <div class="status-strip" id="statusStrip">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Projects table (all) -->
+    <div class="card table-card">
+      <div class="table-toolbar">
+        <div>
+          <div class="section-title">All Projects</div>
+          <div class="section-sub" id="tableCount"></div>
+        </div>
+        <div class="table-toolbar-right">
+          <select class="filter-select" id="statusFilter">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            <option value="on-hold">On Hold</option>
+          </select>
+          <select class="filter-select" id="healthFilter">
+            <option value="">All Health</option>
+            <option value="green">On Track (0–60% time)</option>
+            <option value="orange">Caution (61–80% time)</option>
+            <option value="red">Critical (>80% time)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-scroll-wrap">
+        <table class="data-table" id="projectTable">
+          <thead>
+            <tr>
+              <th data-sort="id">PR Number <span class="sort-icon">↕</span></th>
+              <th data-sort="name">Project Name <span class="sort-icon">↕</span></th>
+              <th data-sort="client">Client <span class="sort-icon">↕</span></th>
+              <th data-sort="startDate">Start Date <span class="sort-icon">↕</span></th>
+              <th data-sort="endDate">End Date <span class="sort-icon">↕</span></th>
+              <th data-sort="daysRemaining">Days Left <span class="sort-icon">↕</span></th>
+              <th data-sort="budget">Budget <span class="sort-icon">↕</span></th>
+              <th>Man-Hrs Cost</th>
+              <th>Other Exp.</th>
+              <th data-sort="total">Total Spent <span class="sort-icon">↕</span></th>
+              <th>Balance</th>
+              <th data-sort="pct">Usage <span class="sort-icon">↕</span></th>
+              <th>Status</th>
+              <th style="width:130px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="11"><div class="empty-state"><p class="loading">Loading...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Infinite scroll sentinel -->
+    <div id="scrollSentinel" style="display:none;justify-content:center;align-items:center;gap:10px;padding:24px;color:var(--text-3);font-size:13px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:18px;height:18px;animation:spin 1s linear infinite">
+        <path d="M21 12a9 9 0 11-6.219-8.56"/>
+      </svg>
+      Loading more projects…
+    </div>
+
+  </div>
+</main>
+
+<!-- â•â•â•â•â•â• NEW PROJECT MODAL â•â•â•â•â•â• -->
+<div class="modal-overlay" id="modalNew">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">New Project</h3>
+      <button class="modal-close" data-close="modalNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">PR Number</label><input type="text" class="form-input" id="newPrId" placeholder="e.g. PR-2026-001"></div>
+        <div class="form-group"><label class="form-label">Status</label>
+          <select class="form-select" id="newStatus"><option value="active">Active</option><option value="on-hold">On Hold</option><option value="completed">Completed</option></select>
+        </div>
+        <div class="form-group span2"><label class="form-label">Project Type</label>
+          <select class="form-select" id="newProjectType" onchange="toggleProjType('new')">
+            <option value="standard">Risk Management Service (RMS)</option>
+            <option value="milestone">Design Engineering Service (DES)</option>
+          </select>
+        </div>
+        <div class="form-group span2" id="newStageGroup"><label class="form-label">Project Stage</label>
+          <select class="form-select" id="newStage"></select>
+          <span class="form-hint">Current stage of the awarded project. Selecting “Final Report &amp; Invoice” marks the project Completed.</span>
+        </div>
+        <div class="form-group span2" id="newMilestoneGroup" style="display:none"><label class="form-label">Initial Milestones</label>
+          <input type="number" class="form-input" id="newMilestoneCount" min="1" max="50" value="3">
+          <span class="form-hint">Creates Milestone 1…N. Set payments, completion, payments received &amp; comments later in the project’s Milestones tab.</span>
+        </div>
+        <div class="form-group span2"><label class="form-label">Project Name *</label><input type="text" class="form-input" id="newName" placeholder="e.g. Subsurface Flow Modeling" required></div>
+        <div class="form-group span2"><label class="form-label">Client / Company *</label><input type="text" class="form-input" id="newClient" placeholder="e.g. Saudi Aramco" required></div>
+        <div class="form-group"><label class="form-label">Start Date *</label><input type="date" class="form-input" id="newStart" required></div>
+        <div class="form-group"><label class="form-label">End Date *</label><input type="date" class="form-input" id="newEnd" required></div>
+        <div class="form-group span2"><label class="form-label">Revised Date</label><input type="date" class="form-input" id="newRevised"></div>
+        <div class="form-group span2" style="display:flex; gap:12px">
+          <div style="flex:1">
+            <label class="form-label">Currency</label>
+            <select class="form-select" id="newCurrency">
+              <option value="INR" selected>INR (₹)</option>
+              <option value="USD">USD ($)</option>
+              <option value="OMR">OMR</option>
+              <option value="QAR">QAR</option>
+              <option value="AED">AED</option>
+              <option value="MYR">MYR</option>
+            </select>
+          </div>
+          <div style="flex:3">
+            <label class="form-label">Work Order Value *</label>
+            <input type="number" class="form-input" id="newWorkOrder" placeholder="500000" min="1" required>
+          </div>
+        </div>
+        <div class="form-group span2" style="display:flex; gap:12px">
+          <div style="flex:1"><span class="form-hint">Awarded by client · what you set to deliver →</span></div>
+          <div style="flex:3">
+            <label class="form-label">Budget *</label>
+            <input type="number" class="form-input" id="newBudget" placeholder="450000" min="1" required>
+          </div>
+        </div>
+        <div class="form-group span2"><label class="form-label">Budgeted Man-Hours *</label>
+          <input type="number" class="form-input" id="newBudgetedHours" placeholder="e.g. 1200" min="1" required>
+          <span class="form-hint">Total man-hours allotted. Uploaded timesheets burn down against this.</span>
+        </div>
+        <div class="form-group span2"><label class="form-label">Budgeted Non-Man-Hours *</label>
+          <input type="number" class="form-input" id="newBudgetedNonMh" placeholder="e.g. 50000" min="0" required>
+          <span class="form-hint">Expense budget for non-man-hour costs (travel, equipment, etc.).</span>
+        </div>
+        <div class="form-group span2"><label class="form-label">Description</label><textarea class="form-textarea" id="newDesc" placeholder="Brief scope of work..." rows="3"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalNew">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveNew">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â• EDIT PROJECT MODAL â•â•â•â•â•â• -->
+<div class="modal-overlay" id="modalEdit">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Project</h3>
+      <button class="modal-close" data-close="modalEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editProjId">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">PR Number</label><input type="text" class="form-input" id="editPrId" placeholder="e.g. PR-2026-001"></div>
+        <div class="form-group"><label class="form-label">Status</label>
+          <select class="form-select" id="editStatus"><option value="active">Active</option><option value="on-hold">On Hold</option><option value="completed">Completed</option></select>
+        </div>
+        <div class="form-group span2"><label class="form-label">Project Type</label>
+          <select class="form-select" id="editProjectType" onchange="toggleProjType('edit')">
+            <option value="standard">Risk Management Service (RMS)</option>
+            <option value="milestone">Design Engineering Service (DES)</option>
+          </select>
+        </div>
+        <div class="form-group span2" id="editStageGroup"><label class="form-label">Project Stage</label>
+          <select class="form-select" id="editStage"></select>
+          <span class="form-hint">Update as the project progresses. “Final Report &amp; Invoice” marks the project Completed.</span>
+        </div>
+        <div class="form-group span2" id="editMilestoneNote" style="display:none">
+          <span class="form-hint">This is a Design-Engineering project — manage Milestones &amp; payments in the project’s <strong>Milestones</strong> tab.</span>
+        </div>
+        <div class="form-group span2"><label class="form-label">Project Name</label><input type="text" class="form-input" id="editName"></div>
+        <div class="form-group span2"><label class="form-label">Client</label><input type="text" class="form-input" id="editClient"></div>
+        <div class="form-group"><label class="form-label">Start Date</label><input type="date" class="form-input" id="editStart"></div>
+        <div class="form-group"><label class="form-label">End Date</label><input type="date" class="form-input" id="editEnd"></div>
+        <div class="form-group span2"><label class="form-label">Revised Date</label><input type="date" class="form-input" id="editRevised"></div>
+        <div class="form-group span2" style="display:flex; gap:12px">
+          <div style="flex:1">
+            <label class="form-label">Currency</label>
+            <select class="form-select" id="editCurrency">
+              <option value="INR">INR (₹)</option>
+              <option value="USD">USD ($)</option>
+              <option value="OMR">OMR</option>
+              <option value="QAR">QAR</option>
+              <option value="AED">AED</option>
+              <option value="MYR">MYR</option>
+            </select>
+          </div>
+          <div style="flex:3">
+            <label class="form-label">Work Order Value</label>
+            <input type="number" class="form-input" id="editWorkOrder">
+          </div>
+        </div>
+        <div class="form-group span2" style="display:flex; gap:12px">
+          <div style="flex:1"><span class="form-hint">Awarded by client · what you set to deliver →</span></div>
+          <div style="flex:3">
+            <label class="form-label">Budget</label>
+            <input type="number" class="form-input" id="editBudget">
+          </div>
+        </div>
+        <div class="form-group span2"><label class="form-label">Budgeted Man-Hours</label>
+          <input type="number" class="form-input" id="editBudgetedHours" min="1">
+          <span class="form-hint">Total man-hours allotted. Uploaded timesheets burn down against this.</span>
+        </div>
+        <div class="form-group span2"><label class="form-label">Budgeted Non-Man-Hours</label>
+          <input type="number" class="form-input" id="editBudgetedNonMh" min="0">
+          <span class="form-hint">Expense budget for non-man-hour costs (travel, equipment, etc.).</span>
+        </div>
+        <div class="form-group span2"><label class="form-label">Description</label><textarea class="form-textarea" id="editDesc" rows="3"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalEdit">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveEdit">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â• MANUAL MAN-HOURS MODAL â•â•â•â•â•â• -->
+<div class="modal-overlay" id="modalMH">
+  <div class="modal-panel" style="max-width:520px">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">Add Man-Hours Entry</h3>
+        <div style="font-size:12px;color:var(--text-3);margin-top:2px" id="mhProjectLabel"></div>
+      </div>
+      <button class="modal-close" data-close="modalMH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="mhProjectId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Date *</label>
+          <input type="date" class="form-input" id="mhDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hours *</label>
+          <input type="number" class="form-input" id="mhHours" placeholder="8" min="0.5" step="0.5">
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Engineer Name *</label>
+          <input type="text" class="form-input" id="mhEngineer" placeholder="e.g. Dr. James Harrington" list="engineerSuggest" autocomplete="off">
+          <datalist id="engineerSuggest"></datalist>
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Designation</label>
+          <input type="text" class="form-input" id="mhDesignation" placeholder="e.g. Senior Reservoir Engineer" list="designationSuggest" autocomplete="off">
+          <datalist id="designationSuggest"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rate (USD / hr) *</label>
+          <input type="number" class="form-input" id="mhRate" placeholder="95" min="1">
+        </div>
+        <div class="form-group" style="display:flex;flex-direction:column;justify-content:flex-end">
+          <div class="mh-calc-row" style="margin-top:0">
+            <span class="mh-calc-label">Calculated Amount</span>
+            <span class="mh-calc-amount" id="mhAmountDisplay">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalMH">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveMH">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ TIMESHEET UPLOAD MODAL ══════ -->
+<div class="modal-overlay" id="modalTimesheets">
+  <div class="modal-panel ts-panel">
+
+    <!-- Step 1: Upload / Manual entry -->
+    <div id="tsStep1">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Upload Timesheets</h3>
+          <div style="font-size:12px;color:var(--text-3);margin-top:2px">Bulk import CSV / XLSX or add entries manually</div>
+        </div>
+        <button class="modal-close" onclick="TS.close()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding-top:0">
+        <!-- Tab switcher -->
+        <div class="ts-tabs">
+          <button class="ts-tab active" id="tsTabUpload" onclick="TS.switchTab('upload')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload File
+          </button>
+          <button class="ts-tab" id="tsTabManual" onclick="TS.switchTab('manual')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Manual Entry
+          </button>
+        </div>
+
+        <!-- Upload panel -->
+        <div id="tsPanelUpload">
+          <div class="ts-dropzone" id="tsDropzone"
+               ondragover="TS.handleDragOver(event)"
+               ondragleave="TS.handleDragLeave()"
+               ondrop="TS.handleDrop(event)"
+               onclick="document.getElementById('tsFileInput').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="width:38px;height:38px;color:var(--text-3)"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="ts-drop-label">Drop CSV or XLSX here, or <span class="ts-drop-link">click to browse</span></div>
+            <div class="ts-drop-hint">Columns: DATE · Employee Number · Employee Name · Client Name · Project Name · Project Code · Task · Total Hours · Comments</div>
+            <div class="ts-file-info" id="tsFileInfo"></div>
+          </div>
+          <input type="file" id="tsFileInput" accept=".csv,.xlsx,.xls" style="display:none" onchange="TS.handleFileInput(event)">
+          <div style="text-align:right;margin-top:8px">
+            <button class="btn btn-ghost" style="font-size:12px;padding:4px 10px" onclick="TS.downloadTemplate()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;vertical-align:-1px;margin-right:4px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Template
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual entry panel -->
+        <div id="tsPanelManual" style="display:none">
+          <div class="form-grid" style="margin-top:4px">
+            <div class="form-group">
+              <label class="form-label">Date *</label>
+              <input type="date" class="form-input" id="tsManualDate">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Total Hours *</label>
+              <input type="number" class="form-input" id="tsManualHours" placeholder="8" min="0.5" step="0.5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Employee Number</label>
+              <input type="text" class="form-input" id="tsManualEmpNum" placeholder="e.g. 0501" list="tsEmpNumList" autocomplete="off" oninput="TS.onEmpNumInput()">
+              <datalist id="tsEmpNumList"></datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Employee Name *</label>
+              <input type="text" class="form-input" id="tsManualEmpName" placeholder="e.g. John Doe" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Project Code *</label>
+              <input type="text" class="form-input" id="tsManualProjCode" placeholder="PR-2026-001" list="tsProjCodeList" autocomplete="off" oninput="TS.onProjCodeInput()">
+              <datalist id="tsProjCodeList"></datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Task</label>
+              <input type="text" class="form-input" id="tsManualTask" placeholder="e.g. CFD Analysis">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Project Name</label>
+              <input type="text" class="form-input" id="tsManualProjName" placeholder="Auto-filled" readonly style="opacity:.6">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Client Name</label>
+              <input type="text" class="form-input" id="tsManualClient" placeholder="Auto-filled" readonly style="opacity:.6">
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Comments</label>
+              <input type="text" class="form-input" id="tsManualComments" placeholder="Optional notes">
+            </div>
+          </div>
+          <div id="tsManualStaging"></div>
+        </div>
+      </div>
+
+      <!-- Footer: upload tab -->
+      <div class="modal-footer" id="tsFooterUpload">
+        <button class="btn btn-ghost" onclick="TS.close()">Cancel</button>
+        <button class="btn btn-primary" onclick="TS.parseFile()">
+          Preview Import
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:14px;height:14px;margin-left:4px"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <!-- Footer: manual tab -->
+      <div class="modal-footer" id="tsFooterManual" style="display:none">
+        <button class="btn btn-ghost" onclick="TS.close()">Cancel</button>
+        <button class="btn btn-outline" onclick="TS.addManualEntry()">+ Add to List</button>
+        <button class="btn btn-primary" onclick="TS.saveManualEntries()">Save All Entries</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Preview -->
+    <div id="tsStep2" style="display:none">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Preview Import</h3>
+          <div class="ts-preview-filename" id="tsPreviewFilename"></div>
+        </div>
+        <button class="modal-close" onclick="TS.close()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding-top:8px">
+        <div class="ts-preview-summary" id="tsPreviewSummary"></div>
+        <div id="tsPreviewWarnings"></div>
+        <div class="ts-preview-wrap">
+          <table class="ts-preview-table">
+            <thead>
+              <tr>
+                <th>Date</th><th>Emp #</th><th>Engineer</th><th>Project</th>
+                <th>Task</th><th class="ts-num">Hours</th>
+                <th class="ts-num">Rate/hr</th><th class="ts-num">Amount</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tsPreviewTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="TS.goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:14px;height:14px;margin-right:4px"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+        <button class="btn btn-primary" onclick="TS.confirmImport()">Confirm Import</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/projects.js"></script>
+<script src="assets/js/timesheets.js"></script>
+<script src="assets/js/particles.js"></script>
+</body>
+</html>
+

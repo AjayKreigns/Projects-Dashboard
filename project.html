@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project Detail — ifluids Engineering</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('prdb_theme') || 'light');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<canvas class="particle-canvas" id="particleCanvas"></canvas>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• SIDEBAR â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#06111E" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="logo-name">ifluids.com</div>
+      <div class="logo-tagline">Project Intelligence</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" data-page="dashboard" href="index.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a class="nav-item active" data-page="projects" href="projects.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+      </svg>
+      <span class="nav-label">Projects</span>
+    </a>
+    <a class="nav-item" data-page="employees" href="employees.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+      <span class="nav-label">Employees</span>
+    </a>
+    <div class="nav-section-label" style="margin-top:8px">Tools</div>
+    <a class="nav-item" href="#" onclick="showToast('Reports module - coming soon','info');return false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      <span class="nav-label">Reports</span>
+    </a>
+    <a class="nav-item" href="#" onclick="showToast('Settings - coming soon','info');return false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+      <span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="toggle-btn" id="sidebarToggle">
+      <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span class="nav-label toggle-label">Collapse Menu</span>
+    </button>
+    <div class="sidebar-user">
+      <div class="user-avatar">PM</div>
+      <div class="user-info">
+        <div class="user-name">Project Manager</div>
+        <div class="user-role">ifluids.com</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â•  MAIN â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• â• -->
+<main class="main">
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-left">
+      <div class="page-title" id="topbarTitle">Project Detail</div>
+      <div class="page-subtitle" id="topbarSub"></div>
+    </div>
+    <div class="topbar-right">
+      <button class="theme-toggle" id="themeToggle" title="Toggle light / dark mode" aria-label="Toggle theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <span class="theme-toggle-knob"></span>
+      </button>
+      <button class="btn btn-outline btn-sm" id="btnEditProject">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit Project
+      </button>
+    </div>
+  </header>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span class="breadcrumb-sep">&rsaquo;</span>
+      <a href="projects.html">Projects</a>
+      <span class="breadcrumb-sep">&rsaquo;</span>
+      <span class="breadcrumb-current" id="breadcrumbCurrent">Loading...</span>
+    </nav>
+
+    <!-- Project Header Card -->
+    <div class="card proj-header-card" id="projHeader">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Budget Summary Cards -->
+    <div class="summary-grid" id="summaryGrid">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Tabs -->
+    <div class="card tabs-card" id="tabsCard">
+      <div class="tabs-nav" id="tabsNav">
+        <button class="tab-btn active" data-tab="tabOverview">Overview</button>
+        <button class="tab-btn" data-tab="tabManHours">
+          Man-Hours
+          <span style="margin-left:4px;font-size:10px;background:var(--brand-50);color:var(--brand);padding:1px 5px;border-radius:10px" id="mhCount"></span>
+        </button>
+        <button class="tab-btn" data-tab="tabExpenses">
+          Non-Man-Hours
+          <span style="margin-left:4px;font-size:10px;background:var(--accent-50);color:var(--accent);padding:1px 5px;border-radius:10px" id="expCount"></span>
+        </button>
+        <button class="tab-btn" data-tab="tabMilestones" id="tabBtnMilestones" style="display:none">
+          Milestones
+          <span style="margin-left:4px;font-size:10px;background:rgba(13,148,136,.14);color:#0D9488;padding:1px 5px;border-radius:10px" id="msCount"></span>
+        </button>
+        <button class="tab-btn" data-tab="tabReports">Reports</button>
+      </div>
+
+      <!-- â”€â”€ OVERVIEW TAB â”€â”€ -->
+      <div class="tab-panel active" id="tabOverview">
+        <!-- Utilisation gauges: Budget / Man-Hours / Non-Man-Hours (≤60 green · 61–80 orange · 81+ red) -->
+        <div class="util-gauges">
+          <div class="util-gauge-card">
+            <div class="util-gauge-title">Budget Utilisation</div>
+            <div class="util-gauge-wrap">
+              <canvas id="gaugeChart"></canvas>
+              <div class="util-gauge-center">
+                <div id="gaugePct" class="util-gauge-pct"></div>
+                <div class="util-gauge-sub">Budget Used</div>
+              </div>
+            </div>
+            <div id="gaugeFoot" class="util-gauge-foot"></div>
+          </div>
+          <div class="util-gauge-card">
+            <div class="util-gauge-title">Man-Hours Utilisation</div>
+            <div class="util-gauge-wrap">
+              <canvas id="gaugeMhChart"></canvas>
+              <div class="util-gauge-center">
+                <div id="gaugeMhPct" class="util-gauge-pct"></div>
+                <div class="util-gauge-sub">Hours Used</div>
+              </div>
+            </div>
+            <div id="gaugeMhFoot" class="util-gauge-foot"></div>
+          </div>
+          <div class="util-gauge-card">
+            <div class="util-gauge-title">Non-Man-Hours Utilisation</div>
+            <div class="util-gauge-wrap">
+              <canvas id="gaugeExpChart"></canvas>
+              <div class="util-gauge-center">
+                <div id="gaugeExpPct" class="util-gauge-pct"></div>
+                <div class="util-gauge-sub">Budget Used</div>
+              </div>
+            </div>
+            <div id="gaugeExpFoot" class="util-gauge-foot"></div>
+          </div>
+        </div>
+
+        <!-- Engineer allocation (full width) -->
+        <div style="margin-bottom:20px">
+          <div style="font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px">Engineer Allocation</div>
+          <div class="inner-table-card">
+            <div style="overflow-x:auto">
+              <table class="data-table" id="engTable">
+                <thead><tr>
+                  <th>Engineer</th><th>Designation</th><th>Grade</th>
+                  <th>Total Hours</th><th>Total Amount</th><th>Share</th>
+                </tr></thead>
+                <tbody id="engTableBody">
+                  <tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:20px">No man-hours recorded yet</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Breakdown Chart -->
+        <div>
+          <div style="font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px">Monthly Expense Breakdown</div>
+          <div class="chart-wrap" style="height:220px">
+            <canvas id="overviewChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- â”€â”€ MAN-HOURS TAB â”€â”€ -->
+      <div class="tab-panel" id="tabManHours">
+
+        <!-- Man-Hours Utilisation gauge (consumed vs budgeted hours) -->
+        <div class="util-gauge-card solo" style="margin-bottom:18px">
+          <div class="util-gauge-title">Man-Hours Utilisation</div>
+          <div class="util-gauge-wrap">
+            <canvas id="mhTabGauge"></canvas>
+            <div class="util-gauge-center">
+              <div id="mhTabGaugePct" class="util-gauge-pct"></div>
+              <div class="util-gauge-sub">Hours Used</div>
+            </div>
+          </div>
+          <div id="mhTabGaugeFoot" class="util-gauge-foot"></div>
+        </div>
+
+        <!-- Manual entry button bar -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div style="font-size:13px;font-weight:600;color:var(--text-1)">Timesheet Entries</div>
+          <button class="btn btn-primary btn-sm" id="btnAddMhEntry">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:13px;height:13px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Entry Manually
+          </button>
+        </div>
+
+        <!-- Inline manual entry form -->
+        <div class="add-expense-form" id="addMhForm" style="margin-bottom:18px">
+          <div style="font-size:13px;font-weight:600;color:var(--text-1);margin-bottom:13px">Manual Timesheet Entry</div>
+          <input type="hidden" id="mhEditId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Date *</label>
+              <input type="date" class="form-input" id="mhDate">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Employee Number *</label>
+              <select class="form-input" id="mhEmpNumber">
+                <option value="">Select Employee</option>
+              </select>
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Engineer Name</label>
+              <input type="text" class="form-input" id="mhEngineer" placeholder="Auto-filled" readonly style="background-color: var(--surface-2); color: var(--text-2);">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rate (USD / hr)</label>
+              <input type="number" class="form-input" id="mhRate" placeholder="Auto" readonly style="background-color: var(--surface-2); color: var(--text-2);">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hours *</label>
+              <input type="number" class="form-input" id="mhHours" placeholder="8" min="0.5" step="0.5">
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Task *</label>
+              <input type="text" class="form-input" id="mhTask" placeholder="e.g. Site Visit">
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Comments</label>
+              <input type="text" class="form-input" id="mhComments" placeholder="Optional comments">
+            </div>
+            <div class="form-group span2" style="display:flex;flex-direction:column;justify-content:flex-end">
+              <div style="background:var(--brand-50);border:1px solid var(--brand-100);border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
+                <span style="font-size:12px;color:var(--text-2);font-weight:500">Calculated Amount</span>
+                <span style="font-weight:700;font-size:17px;color:var(--brand);letter-spacing:-.3px" id="mhAmountPreview">$0.00</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:13px">
+            <button class="btn btn-primary btn-sm" id="btnSaveMhEntry">Save Entry</button>
+            <button class="btn btn-ghost btn-sm" id="btnCancelMhEntry">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="csvInput" accept=".csv,.xlsx,.xls" hidden>
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="upload-title">Upload HRMS Timesheet</div>
+          <div class="upload-sub">Drag & drop file here or <a onclick="document.getElementById('csvInput').click();return false" href="#">browse</a> (.csv, .xlsx)</div>
+          <div class="upload-hint">Accepts: Date, Employee Number, Employee Name, Client Name, Project Name, Project Code, Task, Total Hours, Comments</div>
+        </div>
+
+        <!-- Format guide -->
+        <div class="format-guide" style="margin-bottom:16px">
+          <div class="format-guide-header" id="fmtToggle">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;margin-right:5px;vertical-align:middle"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              CSV Format Guide
+            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;color:var(--text-3)"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="format-guide-body" id="fmtBody">
+            <p>Ensure your CSV or Excel file has exactly these headers:</p>
+            <code>Date, Employee Number, Employee Name, Client Name, Project Name, Project Code, Task, Total Hours, Comments</code>
+            <p style="margin-top:8px">Rates will be automatically assigned based on the Employee Number.</p>
+            <button class="btn btn-primary btn-sm" style="margin-top:12px;display:flex;align-items:center;gap:6px" onclick="downloadTimesheetTemplate()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download Timesheet Template
+            </button>
+          </div>
+        </div>
+
+        <!-- MH Charts -->
+        <div class="charts-2col" style="margin-bottom:20px">
+          <div class="card chart-card">
+            <div class="chart-title">Hours by Engineer</div>
+            <div class="chart-sub">Distribution of logged hours</div>
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="mhPieChart"></canvas>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-title">Daily Hours Trend</div>
+            <div class="chart-sub">Hours logged per working day</div>
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="mhBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- MH Table -->
+        <div class="inner-table-card">
+          <div class="inner-table-header">
+            <div class="inner-table-title">Timesheet Entries</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm" id="btnDeleteAllMH" style="color:var(--red)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                Delete All
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btnExportMH">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr>
+                <th>Date</th><th>Emp #</th><th>Engineer Name</th>
+                <th>Task</th><th>Hours</th><th>Rate (₹/hr)</th><th>Amount</th><th>Comments</th><th></th>
+              </tr></thead>
+              <tbody id="mhTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="mhPagination"></div>
+        </div>
+      </div>
+
+      <!-- â”€â”€ NON-MAN-HOURS TAB â”€â”€ -->
+      <div class="tab-panel" id="tabExpenses">
+
+        <!-- Non-Man-Hours Utilisation gauge (spent vs budgeted non-man-hours) -->
+        <div class="util-gauge-card solo" style="margin-bottom:18px">
+          <div class="util-gauge-title">Non-Man-Hours Utilisation</div>
+          <div class="util-gauge-wrap">
+            <canvas id="expTabGauge"></canvas>
+            <div class="util-gauge-center">
+              <div id="expTabGaugePct" class="util-gauge-pct"></div>
+              <div class="util-gauge-sub">Budget Used</div>
+            </div>
+          </div>
+          <div id="expTabGaugeFoot" class="util-gauge-foot"></div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div style="font-size:13px;font-weight:600;color:var(--text-1)">Non-Man-Hour Expenses</div>
+          <button class="btn btn-primary btn-sm" id="btnAddExpense">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:13px;height:13px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Expense
+          </button>
+        </div>
+
+        <!-- Add Expense Form -->
+        <div class="add-expense-form" id="addExpenseForm">
+          <div style="font-size:13px;font-weight:600;color:var(--text-1);margin-bottom:12px" id="expFormTitle">Add Expense</div>
+          <input type="hidden" id="editExpId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select class="form-select" id="expCategory">
+                <option value="">Select category</option>
+                <option value="Travel">Travel</option>
+                <option value="Accommodation">Accommodation</option>
+                <option value="Equipment">Equipment</option>
+                <option value="Materials">Materials</option>
+                <option value="Miscellaneous">Miscellaneous</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date *</label>
+              <input type="date" class="form-input" id="expDate">
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Description *</label>
+              <input type="text" class="form-input" id="expDesc" placeholder="e.g. Flight to client site">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Amount (USD) *</label>
+              <input type="number" class="form-input" id="expAmount" placeholder="1500" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Receipt Number</label>
+              <input type="text" class="form-input" id="expReceipt" placeholder="RCP-2026-001">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-primary btn-sm" id="btnSaveExpense">Save Expense</button>
+            <button class="btn btn-ghost btn-sm" id="btnCancelExpense">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Expense Charts -->
+        <div class="charts-2col" style="margin-bottom:20px">
+          <div class="card chart-card">
+            <div class="chart-title">Expense by Category</div>
+            <div class="chart-sub">Breakdown of non-man-hour costs</div>
+            <div class="chart-wrap" style="position:relative;height:200px">
+              <canvas id="expDonut"></canvas>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-title">Monthly Expense Trend</div>
+            <div class="chart-sub">Non-man-hour spend over time</div>
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="expBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expense Table -->
+        <div class="inner-table-card">
+          <div class="inner-table-header">
+            <div class="inner-table-title">Expense Entries</div>
+            <button class="btn btn-ghost btn-sm" id="btnExportExp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr>
+                <th>Date</th><th>Category</th><th>Description</th>
+                <th>Amount</th><th>Receipt #</th><th></th>
+              </tr></thead>
+              <tbody id="expTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="expPagination"></div>
+        </div>
+      </div>
+
+      <!-- â”€â”€ MILESTONES TAB (Design-Engineering projects) â”€â”€ -->
+      <div class="tab-panel" id="tabMilestones">
+        <!-- Payment summary -->
+        <div class="ms-summary" id="msSummary"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:18px 0 12px">
+          <div style="font-size:13px;font-weight:600;color:var(--text-1)">Milestones &amp; Payments</div>
+          <button class="btn btn-primary btn-sm" id="btnAddMilestone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:13px;height:13px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Milestone
+          </button>
+        </div>
+
+        <div class="inner-table-card">
+          <div style="overflow-x:auto">
+            <table class="data-table" id="msTable">
+              <thead><tr>
+                <th>Milestone</th><th>Planned Payment</th><th>Status</th>
+                <th>Payment Received</th><th>Comments</th><th style="text-align:right">Actions</th>
+              </tr></thead>
+              <tbody id="milestonesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- â”€â”€ REPORTS TAB â”€â”€ -->
+      <div class="tab-panel" id="tabReports">
+        <!-- Burn-down Chart -->
+        <div class="card chart-card" style="margin-bottom:20px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px">
+            <div>
+              <div class="chart-title">Budget Burn-Down</div>
+              <div class="chart-sub">Planned vs. actual cumulative spend over project duration</div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:center;font-size:11px;color:var(--text-3)">
+              <span style="display:flex;align-items:center;gap:5px">
+                <span style="width:18px;height:0;border-top:2px dashed var(--text-3);display:inline-block"></span>Planned
+              </span>
+              <span style="display:flex;align-items:center;gap:5px">
+                <span style="width:10px;height:3px;background:var(--brand);border-radius:4px;display:inline-block"></span>Actual
+              </span>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:260px">
+            <canvas id="burnChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Report Summary Table + Category breakdown -->
+        <div class="report-summary-grid">
+          <div class="inner-table-card">
+            <div class="inner-table-header">
+              <div class="inner-table-title">Budget Summary</div>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="data-table">
+                <thead><tr><th>Category</th><th>Amount</th><th>% of Spent</th></tr></thead>
+                <tbody id="reportSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="inner-table-card">
+            <div class="inner-table-header">
+              <div class="inner-table-title">Expense Category Breakdown</div>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="data-table">
+                <thead><tr><th>Category</th><th>Total Amount</th><th>Entries</th></tr></thead>
+                <tbody id="reportCatBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="export-row">
+          <button class="btn btn-outline" id="btnExportAll">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Full Report (CSV)
+          </button>
+          <button class="btn btn-ghost" onclick="window.print()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+    </div><!-- /tabsCard -->
+
+  </div><!-- /page-content -->
+</main>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• EDIT PROJECT MODAL â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<div class="modal-overlay" id="modalEdit">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Project</h3>
+      <button class="modal-close" data-close="modalEdit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="formEdit">
+        <input type="hidden" id="editProjId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">PR Number</label>
+            <input type="text" class="form-input" id="editPrId" placeholder="e.g. PR-2026-001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="editStatus">
+              <option value="active">Active</option>
+              <option value="on-hold">On Hold</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Project Type</label>
+            <select class="form-select" id="editProjectType" onchange="projToggleType && projToggleType()">
+              <option value="standard">Risk Management Service (RMS)</option>
+              <option value="milestone">Design Engineering Service (DES)</option>
+            </select>
+          </div>
+          <div class="form-group span2" id="editStageGroup">
+            <label class="form-label">Project Stage</label>
+            <select class="form-select" id="editStage"></select>
+            <span class="form-hint">Update as the project progresses. “Final Report &amp; Invoice” marks the project Completed.</span>
+          </div>
+          <div class="form-group span2" id="editMilestoneNote" style="display:none">
+            <span class="form-hint">Design-Engineering project — manage milestones &amp; payments in the <strong>Milestones</strong> tab.</span>
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Project Name</label>
+            <input type="text" class="form-input" id="editName">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Client</label>
+            <input type="text" class="form-input" id="editClient">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-input" id="editStart">
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date</label>
+            <input type="date" class="form-input" id="editEnd">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Revised Date</label>
+            <input type="date" class="form-input" id="editRevised">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Work Order Value (USD)</label>
+            <input type="number" class="form-input" id="editWorkOrder">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Budget (USD)</label>
+            <input type="number" class="form-input" id="editBudget">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Budgeted Man-Hours</label>
+            <input type="number" class="form-input" id="editBudgetedHours" min="1">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Budgeted Non-Man-Hours (USD)</label>
+            <input type="number" class="form-input" id="editBudgetedNonMh" min="0">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="editDesc" rows="3"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalEdit">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveEdit">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â• MILESTONE COMMENT-LOG MODAL â•â•â•â•â•â• -->
+<div class="modal-overlay" id="modalMsComment">
+  <div class="modal-panel" style="max-width:520px">
+    <div class="modal-header">
+      <h3 class="modal-title" id="msCommentTitle">Milestone Comments</h3>
+      <button class="modal-close" data-close="modalMsComment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="msCommentMsId">
+      <input type="hidden" id="msCommentMode">
+      <div id="msCommentLog" class="ms-comment-log"></div>
+      <div class="form-group">
+        <label class="form-label" id="msCommentLabel">Add a comment — what worked in this milestone?</label>
+        <textarea class="form-textarea" id="msCommentText" rows="3" placeholder="e.g. Concept design approved by client; layout finalised."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalMsComment">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveMsComment">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/project.js"></script>
+<script src="assets/js/particles.js"></script>
+</body>
+</html>
+

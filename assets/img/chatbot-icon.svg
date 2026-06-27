@@ -1,0 +1,30 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">iFluids Chatbot Assistant Icon Transparent</title>
+  <desc id="desc">Futuristic blue cyan chatbot assistant icon with transparent background.</desc>
+  <defs>
+    <radialGradient id="headGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(465 270) rotate(70) scale(245)">
+      <stop offset="0" stop-color="#21F7FF"/><stop offset="0.45" stop-color="#00CAE7"/><stop offset="0.78" stop-color="#007DFF"/><stop offset="1" stop-color="#004DFF"/>
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="408" y1="460" x2="620" y2="845" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#16F5F2"/><stop offset="0.43" stop-color="#00B5FF"/><stop offset="1" stop-color="#004DFF"/>
+    </linearGradient>
+    <linearGradient id="eyeGrad" x1="460" y1="333" x2="565" y2="375" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E9FFFF"/><stop offset="1" stop-color="#8FFBFF"/>
+    </linearGradient>
+    <filter id="softShadow" x="300" y="130" width="450" height="800" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="16" stdDeviation="26" flood-color="#001BFF" flood-opacity="0.34"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#00E7FF" flood-opacity="0.42"/>
+    </filter>
+    <filter id="eyeGlow" x="440" y="320" width="145" height="80" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#9CFFFF" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)">
+    <path d="M407 506C407 484 414 465 427 453L512 542L596 453C610 466 617 486 617 508V724C617 789 571 833 512 833C453 833 407 789 407 724V506Z" fill="url(#bodyGrad)"/>
+    <circle cx="512" cy="352" r="102" fill="url(#headGrad)"/>
+    <path d="M589 410L616 436C621 441 618 449 611 447L558 431C574 426 584 418 589 410Z" fill="url(#headGrad)"/>
+    <g filter="url(#eyeGlow)"><rect x="469" y="333" width="19" height="37" rx="9.5" fill="url(#eyeGrad)" opacity="0.95"/><rect x="537" y="333" width="19" height="37" rx="9.5" fill="url(#eyeGrad)" opacity="0.95"/></g>
+    <ellipse cx="472" cy="296" rx="67" ry="42" fill="#62FFFF" opacity="0.13"/>
+    <ellipse cx="469" cy="575" rx="42" ry="98" fill="#8CFFFF" opacity="0.08"/>
+  </g>
+</svg>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PR Dashboard - ifluids Engineering</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('prdb_theme') || 'light');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<canvas class="particle-canvas" id="particleCanvas"></canvas>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• SIDEBAR â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#06111E" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="logo-name">ifluids.com</div>
+      <div class="logo-tagline">Project Intelligence</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" data-page="dashboard" href="index.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a class="nav-item" data-page="projects" href="projects.html" id="navProjects">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+      </svg>
+      <span class="nav-label">Projects</span>
+    </a>
+    <a class="nav-item" data-page="employees" href="employees.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+      <span class="nav-label">Employees</span>
+    </a>
+
+    <div class="nav-section-label" style="margin-top:8px">Tools</div>
+    <a class="nav-item" href="#" onclick="showToast('Reports module - coming soon','info');return false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      <span class="nav-label">Reports</span>
+    </a>
+    <a class="nav-item" href="#" onclick="showToast('Settings - coming soon','info');return false">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+      <span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="toggle-btn" id="sidebarToggle">
+      <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span class="nav-label toggle-label">Collapse Menu</span>
+    </button>
+    <div class="sidebar-user">
+      <div class="user-avatar">PM</div>
+      <div class="user-info">
+        <div class="user-name">Project Manager</div>
+        <div class="user-role">ifluids.com</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<main class="main">
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-left">
+      <div class="page-title">Project Dashboard</div>
+      <div class="page-subtitle" id="topbarDate"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search projects...">
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle light / dark mode" aria-label="Toggle theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <span class="theme-toggle-knob"></span>
+      </button>
+      <button class="icon-btn bell-wrap" onclick="showToast('No new notifications','info')" title="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
+        </svg>
+        <span class="notification-dot"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="kpiGrid">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <!-- Budget Health Donut -->
+      <div class="card chart-card">
+        <div class="chart-title">Project Health</div>
+        <div class="chart-sub">Status of all projects based on time elapsed</div>
+        <div class="chart-wrap" style="position:relative;height:240px">
+          <canvas id="healthChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Top Projects Bar -->
+      <div class="card chart-card">
+        <div class="chart-title">Top Budget Consumption</div>
+        <div class="chart-sub">Top 6 projects by % budget utilised</div>
+        <div class="custom-bars-wrap" id="topChartWrap" style="height:240px; overflow-y:auto; margin-top:16px; padding-right:4px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Man-Hours Burn vs Budget — the key delivery metric (highest priority) -->
+    <div class="card chart-card" style="margin-bottom:20px">
+      <div class="chart-title">Man-Hours Burn vs Budget</div>
+      <div class="chart-sub">Consumption of budgeted man-hours — projects must finish within budget. ≤60% healthy · 61–80% caution · 81%+ over-burn</div>
+      <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:16px; align-items:stretch">
+        <div style="flex:0 0 230px; position:relative; height:240px; min-width:200px">
+          <canvas id="mhHealthChart"></canvas>
+        </div>
+        <div class="custom-bars-wrap" id="mhBarsWrap" style="flex:1 1 320px; min-width:280px; height:240px; overflow-y:auto; padding-right:4px;"></div>
+      </div>
+    </div>
+
+    <!-- Non-Man-Hours Burn vs Budget — expense budget delivery metric -->
+    <div class="card chart-card" style="margin-bottom:20px">
+      <div class="chart-title">Non-Man-Hours Burn vs Budget</div>
+      <div class="chart-sub">Consumption of budgeted non-man-hour expenses. ≤60% healthy · 61–80% caution · 81%+ over-burn</div>
+      <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:16px; align-items:stretch">
+        <div style="flex:0 0 230px; position:relative; height:240px; min-width:200px">
+          <canvas id="nonMhHealthChart"></canvas>
+        </div>
+        <div class="custom-bars-wrap" id="nonMhBarsWrap" style="flex:1 1 320px; min-width:280px; height:240px; overflow-y:auto; padding-right:4px;"></div>
+      </div>
+    </div>
+
+    <!-- Critical Projects Chart -->
+    <div class="card chart-card" style="margin-bottom:20px">
+      <div class="chart-title" style="color:var(--red)">Critical Projects Overview</div>
+      <div class="chart-sub">Projects in the Red category (Critical timeline)</div>
+      <div class="custom-bars-wrap" id="criticalChartWrap" style="height:260px; overflow-y:auto; margin-top:16px; padding-right:4px;">
+      </div>
+    </div>
+
+    <!-- Monthly Trend -->
+    <div class="card chart-card" style="margin-bottom:20px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px">
+        <div>
+          <div class="chart-title">Monthly Expense Trend</div>
+          <div class="chart-sub">Man-hours cost vs non-man-hours expenses - last 12 months</div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center;font-size:11px;color:var(--text-3)">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:3px;background:var(--brand);border-radius:4px;display:inline-block"></span>Man-Hours</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:3px;background:var(--accent);border-radius:4px;display:inline-block"></span>Non-Man-Hrs</span>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="trendChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Projects Table -->
+    <div class="card table-card" id="projects">
+      <div class="table-toolbar">
+        <div>
+          <div class="section-title">Active Projects</div>
+          <div class="section-sub" id="tableCount"></div>
+        </div>
+        <div class="table-toolbar-right">
+          <select class="filter-select" id="healthFilter">
+            <option value="">All Health</option>
+            <option value="green">On Track (0–60% time)</option>
+            <option value="orange">Caution (61–80% time)</option>
+            <option value="red">Critical (>80% time)</option>
+          </select>
+          <a href="projects.html" class="btn btn-ghost" style="text-decoration:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+            View All
+          </a>
+          <button class="btn btn-primary" id="btnNewProject">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Project
+          </button>
+        </div>
+      </div>
+
+      <div class="table-scroll-wrap">
+        <table class="data-table" id="projectTable">
+          <thead>
+            <tr>
+              <th data-sort="id">PR Number <span class="sort-icon">↕</span></th>
+              <th data-sort="name">Project Name <span class="sort-icon">↕</span></th>
+              <th data-sort="client">Client <span class="sort-icon">↕</span></th>
+              <th data-sort="budget">Budget <span class="sort-icon">↕</span></th>
+              <th>Man-Hrs Cost</th>
+              <th>Other Expenses</th>
+              <th data-sort="total">Total Spent <span class="sort-icon">↕</span></th>
+              <th>Balance</th>
+              <th data-sort="daysRemaining">Days Left <span class="sort-icon">↕</span></th>
+              <th data-sort="pct">Usage <span class="sort-icon">↕</span></th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="11"><div class="empty-state"><p class="loading">Loading projects...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+  </div><!-- /page-content -->
+</main>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• NEW PROJECT MODAL â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<div class="modal-overlay" id="modalNew">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">New Project</h3>
+      <button class="modal-close" data-close="modalNew">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="formNew">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">PR Number</label>
+            <input type="text" class="form-input" id="newPrId" placeholder="e.g. PR-2026-001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="newStatus">
+              <option value="active">Active</option>
+              <option value="on-hold">On Hold</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project Type</label>
+            <select class="form-select" id="newProjectType" onchange="toggleNewType && toggleNewType()">
+              <option value="standard">Risk Management Service (RMS)</option>
+              <option value="milestone">Design Engineering Service (DES)</option>
+            </select>
+          </div>
+          <div class="form-group" id="newMilestoneGroup" style="display:none">
+            <label class="form-label">Initial Milestones</label>
+            <input type="number" class="form-input" id="newMilestoneCount" min="1" max="50" value="3">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Project Name *</label>
+            <input type="text" class="form-input" id="newName" placeholder="e.g. Subsurface Flow Modeling" required>
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Client / Company *</label>
+            <input type="text" class="form-input" id="newClient" placeholder="e.g. Saudi Aramco" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Start Date *</label>
+            <input type="date" class="form-input" id="newStart" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date *</label>
+            <input type="date" class="form-input" id="newEnd" required>
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Revised Date</label>
+            <input type="date" class="form-input" id="newRevised">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Work Order Value <span class="budget-label-cur">(USD $)</span> *</label>
+            <input type="number" class="form-input" id="newWorkOrder" placeholder="500000" min="1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Budget <span class="budget-label-cur">(USD $)</span> *</label>
+            <input type="number" class="form-input" id="newBudget" placeholder="450000" min="1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Budgeted Man-Hours *</label>
+            <input type="number" class="form-input" id="newBudgetedHours" placeholder="e.g. 1200" min="1" required>
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Budgeted Non-Man-Hours <span class="budget-label-cur">(USD $)</span> *</label>
+            <input type="number" class="form-input" id="newBudgetedNonMh" placeholder="e.g. 50000" min="0" required>
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Project Description</label>
+            <textarea class="form-textarea" id="newDesc" placeholder="Brief scope of work..." rows="3"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalNew">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveNew">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• EDIT PROJECT MODAL â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<div class="modal-overlay" id="modalEdit">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Project</h3>
+      <button class="modal-close" data-close="modalEdit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="formEdit">
+        <input type="hidden" id="editProjId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">PR Number</label>
+            <input type="text" class="form-input" id="editPrId" placeholder="e.g. PR-2026-001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="editStatus">
+              <option value="active">Active</option>
+              <option value="on-hold">On Hold</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Project Type</label>
+            <select class="form-select" id="editProjectType">
+              <option value="standard">Risk Management Service (RMS)</option>
+              <option value="milestone">Design Engineering Service (DES)</option>
+            </select>
+            <span class="form-hint">Design-Engineering projects manage milestones &amp; payments on the project page.</span>
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Project Name *</label>
+            <input type="text" class="form-input" id="editName" required>
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Client / Company *</label>
+            <input type="text" class="form-input" id="editClient" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-input" id="editStart">
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date</label>
+            <input type="date" class="form-input" id="editEnd">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Revised Date</label>
+            <input type="date" class="form-input" id="editRevised">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Work Order Value <span class="budget-label-cur">(USD $)</span></label>
+            <input type="number" class="form-input" id="editWorkOrder" min="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Budget <span class="budget-label-cur">(USD $)</span></label>
+            <input type="number" class="form-input" id="editBudget" min="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Budgeted Man-Hours</label>
+            <input type="number" class="form-input" id="editBudgetedHours" min="1">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Budgeted Non-Man-Hours <span class="budget-label-cur">(USD $)</span></label>
+            <input type="number" class="form-input" id="editBudgetedNonMh" min="0">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="editDesc" rows="3"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="modalEdit">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveEdit">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• SCRIPTS â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/particles.js"></script>
+<script src="assets/js/chatbot.js"></script>
+<script src="assets/js/chatbot-ui.js"></script>
+</body>
+</html>
+
